@@ -33,7 +33,8 @@ skip_elements = set([
 
 
 def safe_url(url, response_data):
-    href = str(response_data.get('url', url))
+    # Browsers ignore tabs and newlines anywhere in a URL.
+    href = re.sub(r'[\t\r\n]', '', str(response_data.get('url', url)))
     # Replace any non-http(s) scheme (e.g. javascript:).
     if scheme_re.match(href) and not http_scheme_re.match(href):
         href = url

@@ -419,6 +419,14 @@ class EscapingTestCase(BaseTestCase):
                     '<img alt="pic" src="%(url)s" loading="lazy" decoding="async" /></a>' % {'url': url})
         self.assertEqual(test_pr.parse_text('http://photo-unsafe'), expected)
 
+    def test_unsafe_url_scheme(self):
+        # Browsers ignore tabs and newlines, so these are all javascript: urls.
+        expected = '<a href="http://orig" title="t">t</a>'
+        for url in ('javascript:alert(1)', 'java\tscript:alert(1)',
+                    'java\nscript:alert(1)', 'java\rscript:alert(1)'):
+            resp = {'type': 'link', 'title': 't', 'url': url}
+            self.assertEqual(full_handler('http://orig', resp), expected)
+
     def test_response_html_not_escaped(self):
         # The html of a video/rich response is provider-supplied embed markup
         # and is rendered as-is.
